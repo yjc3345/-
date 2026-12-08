@@ -74,7 +74,7 @@ const [periodsResult,windowsResult]=await Promise.all([client.from("schedule_per
  if(periodsResult.error||windowsResult.error){msg("historyMessage",(periodsResult.error||windowsResult.error).message);return}
  historyWindows=windowsResult.data||[];const existingWindows=new Set(historyWindows.map(w=>w.start_date+"|"+w.end_date));
  historyPeriods=(periodsResult.data||[]).filter(p=>(current.role==="admin"||p.teacher_id===current.user_id)&&existingWindows.has(p.start_date+"|"+p.end_date));
- show("historyTeacherField",current.role==="admin");const teacherPicker=$("historyTeacher");teacherPicker.replaceChildren(new Option("전체 선생님",""));
+ const teacherPicker=$("historyTeacher");teacherPicker.replaceChildren(new Option("전체 선생님",""));
  historyTeachers=new Map();
  if(current.role==="admin"){
   const {data:staff,error:staffError}=await client.from("staff_profiles").select("user_id,display_name").order("display_name");
@@ -83,8 +83,8 @@ const [periodsResult,windowsResult]=await Promise.all([client.from("schedule_per
  }
  const select=$("historyClass");select.replaceChildren(new Option("전체 반",""));
 for(const name of [...new Set(historyPeriods.map(p=>p.class_name||"미지정"))])select.add(new Option(name,name));
- const periodSelect=$("historyWindow");periodSelect.replaceChildren(new Option("전체 기간",""));const availableKeys=new Set(historyPeriods.map(p=>p.start_date+"|"+p.end_date));for(const w of (windowsResult.data||[]).filter(w=>availableKeys.has(w.start_date+"|"+w.end_date)).sort((a,b)=>b.start_date.localeCompare(a.start_date))){periodSelect.add(new Option((w.label?w.label+" · ":"")+w.start_date+" ~ "+w.end_date,w.start_date+"|"+w.end_date))}
-if(restore){for(const [id,value] of [["historyTeacher",restore.historyTeacher],["historyClass",restore.historyClass],["historyWindow",restore.historyWindow]]){if(value&&Array.from($(id).options).some(o=>o.value===value))$(id).value=value}}renderHistory();if(restore?.historyPeriodId){const match=historyPeriods.find(p=>p.id===restore.historyPeriodId);if(match)await viewHistory(match)}
+ const periodSelect=$("historyWindow");periodSelect.replaceChildren();const availableKeys=new Set(historyPeriods.map(p=>p.start_date+"|"+p.end_date));for(const w of (windowsResult.data||[]).filter(w=>availableKeys.has(w.start_date+"|"+w.end_date)).sort((a,b)=>b.start_date.localeCompare(a.start_date))){periodSelect.add(new Option((w.label?w.label+" · ":"")+w.start_date+" ~ "+w.end_date,w.start_date+"|"+w.end_date))}
+if(restore){for(const [id,value] of [["historyTeacher",restore.historyTeacher],["historyClass",restore.historyClass],["historyWindow",restore.historyWindow]]){if(value&&Array.from($(id).options).some(o=>o.value===value))$(id).value=value}}renderHistory();
 }
 async function viewHistory(p){savePage("history",{historyTeacher:$("historyTeacher").value,historyClass:$("historyClass").value,historyWindow:$("historyWindow").value,historyPeriodId:p.id});
  if(historyPreviewCleanup){historyPreviewCleanup();historyPreviewCleanup=null}
@@ -110,8 +110,21 @@ async function viewHistory(p){savePage("history",{historyTeacher:$("historyTeach
  historyPreviewCleanup=()=>{window.removeEventListener("message",listener);frame.remove()};
  frame.src="./?adminPreview=1&history=1&style=v126";
 }
-function renderHistory(){if(historyPreviewCleanup){historyPreviewCleanup();historyPreviewCleanup=null}const box=$("historyList");box.replaceChildren();$("historyDetail").replaceChildren();const cls=$("historyClass").value,period=$("historyWindow").value,teacher=current.role==="admin"?$("historyTeacher").value:"";const items=historyPeriods.filter(p=>(!teacher||p.teacher_id===teacher)&&(!cls||(p.class_name||"미지정")===cls)&&(!period||p.start_date+"|"+p.end_date===period));msg("historyMessage",items.length?"저장된 시간표 "+items.length+"개":"조회 가능한 시간표가 없습니다.");for(const p of items){const row=document.createElement("div");row.className="staff";const label=document.createElement("span");label.textContent=(current.role==="admin"?(historyTeachers.get(p.teacher_id)||"선생님")+" · ":"")+(p.class_name||"미지정")+" · "+(p.label||"")+" ("+p.start_date+" ~ "+p.end_date+")";const btn=document.createElement("button");btn.textContent="조회";btn.onclick=()=>viewHistory(p);row.append(label,btn);box.append(row)}}
-for(const id of ["historyClass","historyWindow","historyTeacher"])$(id).onchange=()=>{savePage("history",{historyTeacher:$("historyTeacher").value,historyClass:$("historyClass").value,historyWindow:$("historyWindow").value,historyPeriodId:null});renderHistory()};
+function historySave(extra={}){savePage("history",{historyTeacher:$("historyTeacher").value,historyClass:$("historyClass").value,historyWindow:$("historyWindow").value,historyPeriodId:null,...extra})}
+function renderHistory(){if(historyPreviewCleanup){historyPreviewCleanup();historyPreviewCleanup=null}const nav=$("historyNav"),box=$("historyList");nav.replaceChildren();box.replaceChildren();$("historyDetail").replaceChildren();const period=$("historyWindow").value,isAdmin=current.role==="admin";const inPeriod=historyPeriods.filter(p=>!period||p.start_date+"|"+p.end_date===period);
+ if(!inPeriod.length){nav.hidden=true;msg("historyMessage","이 기간에 저장된 시간표가 없습니다.");return}
+ let items=inPeriod;
+ if(isAdmin){nav.hidden=false;const ids=[...new Set(inPeriod.map(p=>p.teacher_id))].sort((a,b)=>(historyTeachers.get(a)||"").localeCompare(historyTeachers.get(b)||"","ko"));let teacher=$("historyTeacher").value;if(!ids.includes(teacher))teacher=ids[0];$("historyTeacher").value=teacher;
+  const title=document.createElement("strong");title.className="history-nav-title";title.textContent="선생님 ("+ids.length+")";nav.append(title);
+  for(const id of ids){const b=document.createElement("button");b.type="button";const count=inPeriod.filter(p=>p.teacher_id===id).length;b.textContent=(historyTeachers.get(id)||"선생님")+" · "+count+"반";b.classList.toggle("active",id===teacher);b.onclick=()=>{$("historyTeacher").value=id;$("historyClass").value="";historySave();renderHistory()};nav.append(b)}
+  items=inPeriod.filter(p=>p.teacher_id===teacher)}
+ else nav.hidden=true;
+ items=[...items].sort((a,b)=>(a.class_name||"").localeCompare(b.class_name||"","ko"));
+ msg("historyMessage",isAdmin?(historyTeachers.get($("historyTeacher").value)||"선생님")+" 선생님 · 시간표 "+items.length+"개":"시간표 "+items.length+"개");
+ let cls=$("historyClass").value;if(!items.some(p=>(p.class_name||"미지정")===cls))cls=items[0]?(items[0].class_name||"미지정"):"";$("historyClass").value=cls;
+ for(const p of items){const name=p.class_name||"미지정";const b=document.createElement("button");b.type="button";b.className="history-class-button";b.textContent=name;b.classList.toggle("active",name===cls);b.onclick=()=>{$("historyClass").value=name;for(const x of box.children)x.classList.toggle("active",x===b);viewHistory(p)};box.append(b)}
+ const first=items.find(p=>(p.class_name||"미지정")===cls);if(first)viewHistory(first)}
+$("historyWindow").onchange=()=>{historySave();renderHistory()};
 $("historyButton").onclick=()=>{if(!$("historyPanel").classList.contains("hidden")){if(viewerOnly){openViewerAdmin()}else{show("historyPanel",false);show("schedulePanel",true);show("adminPanel",false);savePage("schedule")}if(historyPreviewCleanup){historyPreviewCleanup();historyPreviewCleanup=null}}else openHistory()};
 async function adminCall(payload){
  const {data:{session}}=await client.auth.getSession();

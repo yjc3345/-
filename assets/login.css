@@ -13,3 +13,21 @@
 .staff.rename-row{display:grid;grid-template-columns:minmax(120px,170px) minmax(160px,240px) auto 1fr auto;gap:12px;justify-content:stretch}.rename-row>strong{overflow-wrap:anywhere}.rename-row input{margin:0;width:100%}.rename-row button{margin:0;white-space:nowrap}.rename-row button.rename-delete{grid-column:5;background:#b42318;color:white}@media(max-width:640px){.staff.rename-row{grid-template-columns:1fr auto;}.rename-row>strong{grid-column:1/-1}.rename-row .rename-delete{grid-column:1/-1;justify-self:end}}
 /* 관리자 메뉴: 선생님 색 배경 위 글자는 배경 밝기에 따라 흰색/진한색 자동 */
 html body .admin-menu button.active,html body .admin-menu button#adminLogout{color:var(--teacher-on-color,#fff)!important;-webkit-text-fill-color:var(--teacher-on-color,#fff)!important}
+/* 지난 스케줄표 조회: 위 기간 선택 + 왼쪽 선생님 목록 + 오른쪽 반 버튼과 달력 */
+#historyPanel .history-filters{grid-template-columns:minmax(0,420px)}
+.history-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}
+.history-nav[hidden]{display:none}.history-layout:has(.history-nav[hidden]){grid-template-columns:minmax(0,1fr)}
+html body .history-nav{flex-direction:column;flex-wrap:nowrap;border-right:1px solid #dbe4f0;border-bottom:0;padding:0 14px 0 0;position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto}
+.history-nav-title{font-size:13px;color:#61738b;margin:2px 4px 4px}
+.history-classes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.history-classes .history-class-button{margin:0;background:#e6ebf5;color:#203b5d}
+html body .history-classes .history-class-button.active{background:var(--teacher-color);color:var(--teacher-on-color,#fff)!important;-webkit-text-fill-color:var(--teacher-on-color,#fff)!important}
+html body .history-nav button.active{color:var(--teacher-on-color,#fff)!important;-webkit-text-fill-color:var(--teacher-on-color,#fff)!important}
+@media(max-width:760px){.history-layout{grid-template-columns:1fr}html body .history-nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid #dbe4f0;padding:0 0 12px;position:static;max-height:none}}
+html body .history-nav button:not(.active),html body .history-classes .history-class-button:not(.active){background:#e6ebf5!important;color:#203b5d!important;-webkit-text-fill-color:#203b5d!important}
+html body .history-nav button.active{background:var(--teacher-color)!important}
+html body .history-nav button{margin:0;text-align:left;width:100%}
+@media(max-width:760px){html body .history-nav button{width:auto}}
+/* 선생님 목록을 관리자 메뉴처럼 왼쪽에 고정, 기간 선택은 오른쪽 위 */
+#historyPanel .history-layout{margin-top:14px}
+#historyPanel .history-main .history-filters{margin-top:0}
