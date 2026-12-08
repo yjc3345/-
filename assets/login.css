@@ -28,6 +28,3 @@ html body .history-nav button:not(.active),html body .history-classes .history-c
 html body .history-nav button.active{background:var(--teacher-color)!important}
 html body .history-nav button{margin:0;text-align:left;width:100%}
 @media(max-width:760px){html body .history-nav button{width:auto}}
-/* 선생님 목록을 관리자 메뉴처럼 왼쪽에 고정, 기간 선택은 오른쪽 위 */
-#historyPanel .history-layout{margin-top:14px}
-#historyPanel .history-main .history-filters{margin-top:0}
