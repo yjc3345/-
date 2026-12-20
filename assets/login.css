@@ -28,3 +28,12 @@ html body .history-nav button:not(.active),html body .history-classes .history-c
 html body .history-nav button.active{background:var(--teacher-color)!important}
 html body .history-nav button{margin:0;text-align:left;width:100%}
 @media(max-width:760px){html body .history-nav button{width:auto}}
+/* 행사일정: 반별 제외 */
+#specialChips{display:block}
+.special-chip{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #d5dfeb;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff}
+.special-chip strong{color:#1f2d6b}.special-exceptions{margin:4px 0 0;font-size:13px;color:#203b5d}.special-exceptions.muted{color:#7a8aa0}
+.special-actions{display:flex;gap:6px;flex-shrink:0}.special-actions button{margin:0}
+html body .special-exception-panel{border:2px solid var(--teacher-color);border-radius:10px;padding:12px;margin-top:6px;background:#f6f8fc}
+.special-exception-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px;margin:8px 0}
+.special-exception-option{display:flex;align-items:center;gap:6px;font-weight:500;margin:0}.special-exception-option input{width:auto;margin:0}.special-exception-option small{color:#7a8aa0}
+@media(max-width:640px){.special-chip{flex-direction:column;align-items:flex-start}}

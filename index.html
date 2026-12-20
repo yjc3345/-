@@ -36,7 +36,7 @@ if(window.self===window.top && !new URLSearchParams(location.search).has("adminP
 <p id="saveFeedback" role="status" style="text-align:right;font-weight:600"></p><div class="schedule-bottom-actions"><button type="button" id="saveSchedule">시간표 저장</button><button type="button" id="deleteSchedule" class="danger-button">시간표 삭제</button></div>
 </section>
 </main>
-<script src="./assets/scheduler-core.js?v=136"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>
+<script src="./assets/scheduler-core.js?v=137"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>
 (async()=>{
 if(new URLSearchParams(location.search).has("adminPreview"))return;
 try{
@@ -83,7 +83,7 @@ async function reloadSelectedSchedule(){
  const p=result.data,rows=await db.from("schedule_cells").select("lesson_date,inclass,troom,vocab_base,homework,is_holiday").eq("period_id",p.id);
  if(token!==window.__classScheduleLoadToken||document.getElementById("className").value.trim()!==cls||select.value!==opt.value)return;
  if(rows.error)throw rows.error;
- const cells={};for(const r of rows.data||[])cells[r.lesson_date]={inclass:r.inclass||"",troom:r.troom||"",vocab:r.vocab_base||"",homework:r.homework||"",holiday:!!r.is_holiday,special:!r.is_holiday&&Object.hasOwn(JSON.parse(opt.dataset.specialDays||"{}"),r.lesson_date),lesson:!r.is_holiday&&!!((r.inclass||"").trim()||(r.troom||"").trim()||(r.vocab_base||"").trim()||(r.homework||"").trim())};
+ const cells={};for(const r of rows.data||[])cells[r.lesson_date]={inclass:r.inclass||"",troom:r.troom||"",vocab:r.vocab_base||"",homework:r.homework||"",holiday:!!r.is_holiday,special:!r.is_holiday&&Object.hasOwn(window.specialDaysFor(JSON.parse(opt.dataset.specialDays||"{}"),JSON.parse(opt.dataset.specialExceptions||"{}"),cls),r.lesson_date),lesson:!r.is_holiday&&!!((r.inclass||"").trim()||(r.troom||"").trim()||(r.vocab_base||"").trim()||(r.homework||"").trim())};
  const c={start:p.start_date,end:p.end_date,holidays:p.holidays||[],vocabStart:p.vocab_start||1,book:p.book||document.getElementById("book").value,className:cls,windowId:opt.value,windowLabel:opt.textContent,noVocab:false,hasHomework:false};
  const lessonDates=Object.keys(cells).filter(d=>cells[d].lesson).sort();const resetAt=lessonDates.find((d,i)=>i>0&&/^1\s*[~–-]\s*10$/.test(String(cells[d].vocab||"").trim()));if(resetAt)c.vocabResetDate=resetAt;
  window.applySavedTeacherSchedule?.(c,cells);
@@ -179,11 +179,11 @@ if(new URLSearchParams(location.search).has("adminPreview"))return;
 try{
 const db=supabase.createClient("https://eovntwuvjzvnztyxzwer.supabase.co","sb_publishable_XMxCvN3wguCsjUY-6GrR2g_HidFJtoc");
 const {data:{user}}=await db.auth.getUser();if(!user){document.getElementById("message").textContent="로그인 세션을 확인하지 못했습니다. 로그인 화면에서 다시 접속해 주세요.";return;}
-const {data,error}=await db.from("academy_schedule_windows").select("id,label,start_date,end_date,holidays,holiday_names").order("start_date",{ascending:false});
+const {data,error}=await db.from("academy_schedule_windows").select("id,label,start_date,end_date,holidays,holiday_names,special_days,special_day_exceptions").order("start_date",{ascending:false});
 const select=document.getElementById("academyWindow"),start=document.getElementById("start"),message=document.getElementById("message");
 if(error){message.textContent="수업 기간을 불러오지 못했습니다: "+error.message;return}
 select.replaceChildren(new Option("수업 기간을 선택하세요",""));
-dataWindowArchiveIds=new Set((data||[]).slice(6).map(w=>w.id));availableWindows=(data||[]).slice(0,6);for(const w of availableWindows){const opt=new Option(w.label+" ("+(w.start_date||"시작일 미지정")+" ~ "+w.end_date+")",w.id);opt.dataset.start=w.start_date;opt.dataset.end=w.end_date;opt.dataset.holidays=(w.holidays||[]).join(",");select.add(opt)}
+dataWindowArchiveIds=new Set((data||[]).slice(6).map(w=>w.id));availableWindows=(data||[]).slice(0,6);for(const w of availableWindows){const opt=new Option(w.label+" ("+(w.start_date||"시작일 미지정")+" ~ "+w.end_date+")",w.id);opt.dataset.start=w.start_date;opt.dataset.end=w.end_date;opt.dataset.holidays=(w.holidays||[]).join(",");opt.dataset.specialDays=JSON.stringify(w.special_days||{});opt.dataset.specialExceptions=JSON.stringify(w.special_day_exceptions||{});select.add(opt)}
 select.onchange=()=>{const opt=select.selectedOptions[0];start.value=opt?.dataset.start||"";document.getElementById("holidays").value=opt?.dataset.holidays||"";document.getElementById("windowEndNotice").textContent=opt?.dataset.end?"관리자 지정 종료일: "+opt.dataset.end:"";};
 if(!data?.length)message.textContent="관리자가 아직 수업 기간을 등록하지 않았습니다.";else if(availableWindows.length){select.value=availableWindows[0].id;select.dispatchEvent(new Event("change"));drawTabs();}else{message.textContent="등록된 수업 기간이 없습니다. 지난 시간표는 로그인 화면의 지난 스케줄표 조회에서 확인하세요.";drawTabs();}
 }catch(e){console.warn("Academy windows",e)}
