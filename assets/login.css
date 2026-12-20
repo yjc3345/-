@@ -37,3 +37,4 @@ html body .special-exception-panel{border:2px solid var(--teacher-color);border-
 .special-exception-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px;margin:8px 0}
 .special-exception-option{display:flex;align-items:center;gap:6px;font-weight:500;margin:0}.special-exception-option input{width:auto;margin:0}.special-exception-option small{color:#7a8aa0}
 @media(max-width:640px){.special-chip{flex-direction:column;align-items:flex-start}}
+html body .special-exception-panel>button{color:var(--teacher-on-color,#fff)!important;-webkit-text-fill-color:var(--teacher-on-color,#fff)!important}
