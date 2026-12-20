@@ -562,3 +562,5 @@ html body table.calendar.calendar tbody tr.lesson-row.vocab-row>td.cumulative.cu
 /* 누적 단어 칸: 좌우 세로선을 다른 칸과 같은 색으로 */
 html body table.calendar.calendar tbody tr.lesson-row.vocab-row>td.cumulative.cumulative{border-left-color:#a9bad0!important;border-right-color:#a9bad0!important}
 html body table.calendar.calendar tbody tr.lesson-row.vocab-row>td.cumulative.cumulative .entry,html body table.calendar.calendar tbody tr.lesson-row.vocab-row>td.cumulative.cumulative .print-value{border-color:transparent!important}
+/* 인쇄: 쉬는 날(공휴일) 날짜 칸도 다른 날짜 칸과 같은 진한 색 (글자는 빨간색 유지) */
+@media print{html body table.calendar.calendar tbody tr.date-row.date-row>td.holiday.holiday,html body table.calendar.calendar tbody tr.date-row.date-row>td.holiday.holiday .celltop,html body table.calendar.calendar tbody tr.date-row.date-row>td.holiday.holiday .holiday-date-label{background:var(--teacher-print-date)!important;background-color:var(--teacher-print-date)!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
