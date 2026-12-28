@@ -83,8 +83,8 @@ function drawTabs(){
  const picker=$("className");if(!picker.dataset.assigned){for(const name of names.filter(n=>n!=="Inter Bridge 1")){if(!Array.from(picker.options).some(o=>o.value===name))picker.add(new Option(name,name))}}
  const nav=$("periodTabs");nav.replaceChildren();
  const selectedClass=$("className").value.trim();
-const items=Object.entries(archive).filter(([id,item])=>(item.config.className||"Inter Bridge 1")===selectedClass).sort((a,b)=>a[1].config.start.localeCompare(b[1].config.start));
- for(const w of [...availableWindows].sort((a,b)=>(a.start_date||"").localeCompare(b.start_date||""))){
+const items=Object.entries(archive).filter(([id,item])=>(item.config.className||"Inter Bridge 1")===selectedClass).sort((a,b)=>b[1].config.start.localeCompare(a[1].config.start));
+ for(const w of [...availableWindows].sort((a,b)=>(b.start_date||"").localeCompare(a.start_date||""))){
  const archived=items.find(([id,item])=>item.config.windowId===w.id||item.config.start===w.start_date);
  const tab=create("button","period-tab"+($("academyWindow").value===w.id?" active":""),w.label);
  tab.type="button";tab.setAttribute("aria-current",$("academyWindow").value===w.id?"page":"false");tab.title=w.start_date+" ~ "+w.end_date;
