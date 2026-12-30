@@ -44,3 +44,13 @@ html body .class-manage-panel{border:2px solid var(--teacher-color);border-radiu
 .cm-label{width:170px;font-weight:600;color:#203b5d;font-size:14px}.cm-warn{font-size:12px;color:#9a5b00;margin:8px 0 0}
 html body .class-chip.active-chip{background:var(--teacher-color)!important;color:var(--teacher-on-color,#fff)!important;-webkit-text-fill-color:var(--teacher-on-color,#fff)!important}
 html body .class-manage-panel .cm-row>button:not(.secondary){color:var(--teacher-on-color,#fff)!important;-webkit-text-fill-color:var(--teacher-on-color,#fff)!important}
+/* Session 출력 */
+#sessionPane select{max-width:460px}
+.session-tools{display:flex;gap:8px;margin:6px 0 4px}.session-tools button{margin:0}
+.session-group{border:1px solid #d5dfeb;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff}
+.session-group>strong{display:flex;align-items:center;gap:8px;color:#1f2d6b}
+.session-swatch{display:inline-block;width:12px;height:12px;border-radius:3px}
+.session-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;margin-top:8px}
+.session-item{display:flex;align-items:center;gap:6px;font-weight:600;margin:0}.session-item input{width:auto;margin:0}.session-item small{color:#7a8aa0;font-weight:400}
+#sessionPrint{margin-top:12px}
+html body #sessionPrint:not(:disabled){color:var(--teacher-on-color,#fff)!important;-webkit-text-fill-color:var(--teacher-on-color,#fff)!important}
